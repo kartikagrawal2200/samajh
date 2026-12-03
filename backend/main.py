@@ -1,24 +1,30 @@
 import asyncio
 import logging
+import mimetypes
 import os
+import sys
 from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from google import genai
 from google.genai import types
 from google.genai.errors import APIError
 from pydantic import BaseModel, Field, ValidationError
+
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+
+from gemini_client import DEFAULT_MODEL, generate_with_fallback, get_api_keys
 
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+GEMINI_MODEL = DEFAULT_MODEL
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
 
 ALLOWED_MIME_TYPES = {
@@ -128,31 +134,28 @@ def _matches_signature(data: bytes, mime: str) -> bool:
 
 def _call_gemini(data: bytes, mime: str, language: str) -> str:
     """Blocking Gemini call. Runs in a worker thread so the event loop stays free."""
-    if not GEMINI_API_KEY:
+    if not get_api_keys():
         raise HTTPException(
             status_code=500,
             detail="GEMINI_API_KEY is not set. Add it to backend/.env and restart the server.",
         )
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
     user_prompt = (
         f"{LANGUAGE_INSTRUCTIONS[language]}\n\n"
         "Analyse the attached document and return the JSON."
     )
-
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=[
-            types.Part.from_bytes(data=data, mime_type=mime),
-            user_prompt,
-        ],
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            response_mime_type="application/json",
-            response_schema=AnalysisResult,
-            temperature=0.2,
-        ),
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        response_mime_type="application/json",
+        response_schema=AnalysisResult,
+        temperature=0.2,
     )
+    parts = [
+        types.Part.from_bytes(data=data, mime_type=mime),
+        user_prompt,
+    ]
+
+    response = generate_with_fallback(parts, config=config, model=GEMINI_MODEL)
     return response.text or ""
 
 
@@ -170,8 +173,12 @@ async def analyze(
         )
 
     # --- Validate file type ---
-    raw_type = (file.content_type or "").lower()
+    raw_type = (file.content_type or "").split(";")[0].strip().lower()
     mime = ALLOWED_MIME_TYPES.get(raw_type)
+    if mime is None and raw_type in ("", "application/octet-stream") and file.filename:
+        guessed, _ = mimetypes.guess_type(file.filename)
+        if guessed:
+            mime = ALLOWED_MIME_TYPES.get(guessed.lower())
     if mime is None:
         raise HTTPException(
             status_code=415,
@@ -222,8 +229,6 @@ async def analyze(
 
     # --- Fill sources using Google Search grounding ---
     try:
-        client = genai.Client(api_key=GEMINI_API_KEY)
-        
         # Build a short grounding prompt from doc_type and risks
         grounding_prompt = f"Are these fees, penalties and terms normal under Indian rules for {result.doc_type}? "
         if result.risks:
@@ -231,14 +236,15 @@ async def analyze(
             risk_parts = [f"{r.clause} ({r.why_risky})" for r in result.risks[:3]]
             grounding_prompt += "; ".join(risk_parts) + ". "
         grounding_prompt += f"Answer briefly in {language}."
-        
-        grounding_response, sources = analyze_with_grounding(
-            client,
+
+        grounding_response, sources = await asyncio.to_thread(
+            analyze_with_grounding,
+            None,
             grounding_prompt,
             config=types.GenerateContentConfig(temperature=0.3),
             model=GEMINI_MODEL,
         )
-        
+
         # Limit to 5 sources
         result.sources = sources[:5]
     except Exception as exc:
@@ -249,7 +255,7 @@ async def analyze(
 
 
 # ---------------------------------------------------------------------------
-# Routers (uncomment once tools.py and chat.py exist)
+# Routers
 # ---------------------------------------------------------------------------
 from tools import tools_router, analyze_with_grounding
 from chat import chat_router

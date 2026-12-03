@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F4F5FA" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0D1124" media="(prefers-color-scheme: dark)">
-  <title>Samajh: Every document, in your language</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Samajh — Every document, in your language</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,137 +35,163 @@
         <span class="brand__mark" lang="hi">समझ</span>
         <span class="brand__text">
           <span class="brand__name">Samajh</span>
-          <span class="brand__tag">Every document, in your language.</span>
+          <span class="brand__tag">Document Explainer</span>
         </span>
       </a>
-      <span class="demo-badge" id="demoBadge" hidden>Demo mode</span>
+      <div class="top__meta">
+        <span class="trust-pill">Hinglish · हिन्दी · English</span>
+        <span class="trust-pill trust-pill--subtle">Processed in memory</span>
+        <span class="demo-badge" id="demoBadge" hidden>Demo mode</span>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
+    <div class="workspace-hero">
+      <!-- Left: Upload workspace -->
+      <section class="card card--upload" aria-labelledby="pageTitle">
+        <div class="eyebrow">AI Document Assistant</div>
+        <h1 class="hero" id="pageTitle">Understand any confusing document in seconds.</h1>
+        <p class="lead">Upload a photo or PDF of a rent agreement, bank notice, loan letter, or bill. Get a plain-language summary, exact amounts, deadlines, and risky clauses.</p>
 
-    <!-- Upload -->
-    <section class="card" aria-labelledby="pageTitle">
-      <h1 class="hero" id="pageTitle">Got a document that doesn't make sense?</h1>
-      <p class="lead">Add a photo or PDF. Samajh explains it in plain words and points out amounts, deadlines and risky clauses.</p>
+        <div class="sheet" id="sheet">
+          <div class="sheet__idle" id="sheetIdle">
+            <div class="sheet__icon" aria-hidden="true">
+              <svg class="ic"><use href="#i-file"/></svg>
+            </div>
+            <p class="sheet__title">Drop your PDF or image here</p>
+            <p class="sheet__hint">Supports JPG, PNG, WEBP &amp; PDF up to 10 MB</p>
+            <div class="sheet__actions">
+              <button class="btn btn--primary" type="button" id="uploadBtn">
+                <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Choose file
+              </button>
+              <button class="btn btn--ghost" type="button" id="cameraBtn">
+                <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Take a photo
+              </button>
+            </div>
+            <p class="sheet__drop">or drag and drop anywhere inside this box</p>
+          </div>
 
-      <div class="sheet" id="sheet">
-        <div class="sheet__idle" id="sheetIdle">
-          <p class="sheet__hint">Rent agreements, notices, bills, loan letters, school forms</p>
-          <div class="sheet__actions">
-            <button class="btn btn--primary" type="button" id="uploadBtn">
-              <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo or PDF
-            </button>
-            <button class="btn btn--ghost" type="button" id="cameraBtn">
-              <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Take a photo
+          <div class="file" id="sheetFile" hidden>
+            <div class="file__thumb" id="fileThumb"></div>
+            <div class="file__meta">
+              <p class="file__name" id="fileName"></p>
+              <p class="file__size" id="fileSize"></p>
+            </div>
+            <button class="icon-btn" type="button" id="removeFile" aria-label="Remove file">
+              <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
             </button>
           </div>
-          <p class="sheet__drop">or drop a file here</p>
-        </div>
 
-        <div class="file" id="sheetFile" hidden>
-          <div class="file__thumb" id="fileThumb"></div>
-          <div class="file__meta">
-            <p class="file__name" id="fileName"></p>
-            <p class="file__size" id="fileSize"></p>
+          <div class="scan" id="scan" hidden>
+            <div class="scan__bar" aria-hidden="true"></div>
+            <p class="scan__status" id="scanStatus" role="status"></p>
           </div>
-          <button class="icon-btn" type="button" id="removeFile" aria-label="Remove file">
-            <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
-          </button>
         </div>
 
-        <div class="scan" id="scan" hidden>
-          <div class="scan__bar" aria-hidden="true"></div>
-          <p class="scan__status" id="scanStatus" role="status"></p>
+        <!-- Upload input: pick any image or PDF. Camera input: opens the camera on phones. -->
+        <input type="file" id="fileInput" accept="image/*,application/pdf" hidden>
+        <input type="file" id="cameraInput" accept="image/*,application/pdf" capture="environment" hidden>
+
+        <div class="controls">
+          <div class="field">
+            <label for="language">Explain in</label>
+            <select id="language">
+              <option value="hinglish">Hinglish</option>
+              <option value="hindi">Hindi (हिन्दी)</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+          <button class="btn btn--primary btn--lg" type="button" id="analyzeBtn" disabled>Explain this document</button>
         </div>
-      </div>
+      </section>
 
-      <!-- Upload input: pick any image or PDF. Camera input: opens the camera on phones. -->
-      <input type="file" id="fileInput" accept="image/*,application/pdf" hidden>
-      <input type="file" id="cameraInput" accept="image/*,application/pdf" capture="environment" hidden>
-
-      <div class="controls">
-        <div class="field">
-          <label for="language">Explain in</label>
-          <select id="language">
-            <option value="hinglish">Hinglish</option>
-            <option value="hindi">Hindi (हिन्दी)</option>
-            <option value="english">English</option>
-          </select>
+      <!-- Right: Visual platform showcase (empty state) -->
+      <aside class="empty card" id="emptyState" aria-label="How Samajh works">
+        <figure class="showcase-media">
+          <img src="assets/hero-illustration.jpg" alt="Illustration showing a PDF contract being analyzed into a plain summary, ₹50,000 amount card, calendar deadline, and risk alert shield" width="800" height="600">
+        </figure>
+        <div class="showcase-copy">
+          <h2>Built for clarity, not legal jargon</h2>
+          <p>Everything important is pulled out into a structured workspace you can act on immediately.</p>
+          <ul class="expect">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Plain summary</strong> in Hinglish, Hindi, or English</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Amounts &amp; deadlines</strong> with 1-click calendar export</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Risk alerts &amp; replies</strong> with email drafts and follow-up chat</span></li>
+          </ul>
+          <div class="showcase-actions">
+            <button class="btn btn--ghost" type="button" id="sampleBtn">See a sample result</button>
+          </div>
         </div>
-        <button class="btn btn--mark btn--lg" type="button" id="analyzeBtn" disabled>Explain this document</button>
-      </div>
-    </section>
+      </aside>
+    </div>
 
-    <!-- Results -->
+    <!-- Results Dashboard -->
     <section id="results" aria-label="Explanation" aria-busy="false">
-
-      <div class="empty" id="emptyState">
-        <h2>Your explanation will show up here</h2>
-        <p>Add a document above and you'll get:</p>
-        <ul class="expect">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>A short summary in your language</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Every amount and deadline, with a calendar reminder</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Risky clauses, with a ready-to-send email</li>
-        </ul>
-        <button class="btn btn--ghost" type="button" id="sampleBtn">See a sample result</button>
-      </div>
-
       <div class="results" id="resultsBody" hidden>
-        <div class="result-head">
+        <div class="result-head card">
           <div>
-            <h2 class="result-title" id="docTitle" tabindex="-1"></h2>
             <p class="result-meta"><span class="pill" id="samplePill" hidden>Sample</span><span id="resultMeta"></span></p>
+            <h2 class="result-title" id="docTitle" tabindex="-1"></h2>
           </div>
           <button class="btn btn--ghost btn--small" type="button" id="newDocBtn">
             <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>New document
           </button>
         </div>
 
-        <section class="card card--summary" aria-labelledby="summaryTitle">
-          <h2 id="summaryTitle">Summary</h2>
-          <div class="rich rich--lead" id="summaryText"></div>
-        </section>
+        <div class="results-grid">
+          <div class="results-col results-col--main">
+            <section class="card card--summary" aria-labelledby="summaryTitle">
+              <h2 id="summaryTitle">Summary</h2>
+              <div class="rich rich--lead" id="summaryText"></div>
+            </section>
 
-        <section class="card" aria-labelledby="amountsTitle">
-          <h2 id="amountsTitle">Amounts</h2>
-          <dl class="amounts" id="amountsList"></dl>
-        </section>
+            <section class="card" aria-labelledby="risksTitle">
+              <h2 id="risksTitle">Risks &amp; Clauses</h2>
+              <ul class="list list--gap" id="risksList"></ul>
+            </section>
 
-        <section class="card" aria-labelledby="deadlinesTitle">
-          <h2 id="deadlinesTitle">Deadlines</h2>
-          <ul class="list" id="deadlinesList"></ul>
-        </section>
+            <section class="card" id="sourcesCard" aria-labelledby="sourcesTitle">
+              <h2 id="sourcesTitle">Sources</h2>
+              <ul class="list" id="sourcesList"></ul>
+            </section>
+          </div>
 
-        <section class="card" aria-labelledby="risksTitle">
-          <h2 id="risksTitle">Risks</h2>
-          <ul class="list list--gap" id="risksList"></ul>
-        </section>
+          <div class="results-col results-col--side">
+            <section class="card" aria-labelledby="amountsTitle">
+              <h2 id="amountsTitle">Key Amounts</h2>
+              <dl class="amounts" id="amountsList"></dl>
+            </section>
 
-        <section class="card" id="sourcesCard" aria-labelledby="sourcesTitle">
-          <h2 id="sourcesTitle">Sources</h2>
-          <ul class="list" id="sourcesList"></ul>
-        </section>
+            <section class="card" aria-labelledby="deadlinesTitle">
+              <h2 id="deadlinesTitle">Deadlines</h2>
+              <ul class="list" id="deadlinesList"></ul>
+            </section>
 
-        <section class="card chat" id="chatCard" aria-labelledby="chatTitle">
-          <h2 id="chatTitle">Ask a follow-up</h2>
-          <p class="chat__hint" id="chatHint">Ask anything about this document, in your own words.</p>
-          <ol class="chat__log" id="chatLog" aria-live="polite"></ol>
-          <div class="chips" id="chatChips"></div>
-          <form class="chat__form" id="chatForm" autocomplete="off">
-            <label class="visually-hidden" for="chatInput">Your question</label>
-            <textarea id="chatInput" rows="1" maxlength="1000"></textarea>
-            <button class="btn btn--primary btn--icon" type="submit" id="chatSend" aria-label="Send question">
-              <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>
-            </button>
-          </form>
-        </section>
+            <section class="card chat" id="chatCard" aria-labelledby="chatTitle">
+              <h2 id="chatTitle">Ask a follow-up</h2>
+              <p class="chat__hint" id="chatHint">Ask anything about this document, in your own words.</p>
+              <ol class="chat__log" id="chatLog" aria-live="polite"></ol>
+              <div class="chips" id="chatChips"></div>
+              <form class="chat__form" id="chatForm" autocomplete="off">
+                <label class="visually-hidden" for="chatInput">Your question</label>
+                <textarea id="chatInput" rows="1" maxlength="1000"></textarea>
+                <button class="btn btn--primary btn--icon" type="submit" id="chatSend" aria-label="Send question">
+                  <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <p>Samajh explains documents in simple words. It is not legal advice, so check big decisions with a lawyer.</p>
+    <div class="foot__inner">
+      <p>Samajh explains documents in simple words. It is not legal advice—verify important decisions with a qualified professional.</p>
+      <p class="foot__note">Files are processed in memory and not stored on disk.</p>
+    </div>
   </footer>
 
   <!-- Draft email modal -->

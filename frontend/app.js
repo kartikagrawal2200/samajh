@@ -585,7 +585,7 @@ async function addToCalendar(deadline, button) {
   }
   button.classList.add("is-busy");
   try {
-    const blob = await requestCalendar({ title: text(deadline.title), date: text(deadline.date), notes: text(deadline.action) });
+    const blob = await requestCalendar({ title: text(deadline.title).trim() || "Deadline reminder", date: text(deadline.date), notes: text(deadline.action) });
     downloadBlob(blob, `${slug(deadline.title) || "samajh-deadline"}.ics`);
     toast("Calendar file downloaded. Open it to add the reminder.", "success");
   } catch (err) {

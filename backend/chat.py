@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from functools import lru_cache
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,17 @@ from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+
+from gemini_client import (
+    DEFAULT_MODEL,
+    agenerate_with_fallback,
+    get_active_client,
+    get_api_keys,
+)
 
 __all__ = ["chat_router"]
 
@@ -41,7 +52,7 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 
 logger = logging.getLogger("samajh.chat")
 
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL_NAME = DEFAULT_MODEL
 MAX_HISTORY_MESSAGES = 12      # last N messages are sent to the model
 MAX_MESSAGE_CHARS = 4000       # per history message
 MAX_QUESTION_CHARS = 2000
@@ -134,12 +145,8 @@ class ChatResponse(BaseModel):
 # --------------------------------------------------------------------------- #
 # Gemini helpers
 # --------------------------------------------------------------------------- #
-@lru_cache(maxsize=1)
 def get_client() -> genai.Client:
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set. Add it to backend/.env")
-    return genai.Client(api_key=api_key)
+    return get_active_client()
 
 
 def _analysis_to_text(analysis: Any) -> str:
@@ -219,10 +226,8 @@ def _extract_text(response: Any) -> str:
 # --------------------------------------------------------------------------- #
 @chat_router.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest) -> ChatResponse:
-    try:
-        client = get_client()
-    except RuntimeError as exc:
-        logger.error("%s", exc)
+    if not get_api_keys():
+        logger.error("GEMINI_API_KEY is not set. Add it to backend/.env")
         raise HTTPException(status_code=500, detail="Server is missing its Gemini API key.")
 
     contents = _build_contents(req.history, req.question)
@@ -233,11 +238,7 @@ async def chat(req: ChatRequest) -> ChatResponse:
     )
 
     try:
-        response = await client.aio.models.generate_content(
-            model=MODEL_NAME,
-            contents=contents,
-            config=config,
-        )
+        response = await agenerate_with_fallback(contents, config=config, model=MODEL_NAME)
     except genai_errors.APIError as exc:
         logger.error("Gemini API error: %s", exc)
         if getattr(exc, "code", None) == 429:

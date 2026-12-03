@@ -22,6 +22,7 @@ Optional: GEMINI_MODEL in .env to override the default model.
 import json
 import os
 import re
+import sys
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -34,14 +35,23 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+
+from gemini_client import (
+    DEFAULT_MODEL,
+    generate_with_fallback,
+    get_active_client,
+    get_api_keys,
+)
+
 # --------------------------------------------------------------------------- #
 # Config
 # --------------------------------------------------------------------------- #
 
 # Load backend/.env no matter where uvicorn is started from.
 load_dotenv(Path(__file__).resolve().parent / ".env")
-
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 Language = Literal["hinglish", "hindi", "english"]
 
@@ -57,21 +67,12 @@ LANGUAGE_INSTRUCTIONS = {
 
 tools_router = APIRouter(tags=["tools"])
 
-_client: Optional[genai.Client] = None
-
-
 def get_client() -> genai.Client:
-    """Return a cached google-genai client built from GEMINI_API_KEY (.env)."""
-    global _client
-    if _client is None:
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise HTTPException(
-                status_code=500,
-                detail="GEMINI_API_KEY is not set. Add it to backend/.env",
-            )
-        _client = genai.Client(api_key=api_key)
-    return _client
+    """Return the active google-genai client built from configured GEMINI_API_KEY* (.env)."""
+    try:
+        return get_active_client()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 # --------------------------------------------------------------------------- #
@@ -223,17 +224,17 @@ def draft_email(req: DraftEmailRequest) -> EmailDraft:
 
     Returns {"subject": str, "body": str} in the requested language.
     """
-    client = get_client()
+    if not get_api_keys():
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set. Add it to backend/.env")
+
+    prompt = _draft_prompt(req.analysis, req.goal, req.language)
+    cfg = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=EmailDraft,
+        temperature=0.4,
+    )
     try:
-        response = client.models.generate_content(
-            model=DEFAULT_MODEL,
-            contents=_draft_prompt(req.analysis, req.goal, req.language),
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=EmailDraft,
-                temperature=0.4,
-            ),
-        )
+        response = generate_with_fallback(prompt, config=cfg, model=DEFAULT_MODEL)
         draft = response.parsed
         if not isinstance(draft, EmailDraft):
             draft = EmailDraft(**parse_json_from_text(response.text or ""))
@@ -274,7 +275,7 @@ def extract_sources(response: Any) -> List[Dict[str, str]]:
 
 
 def analyze_with_grounding(
-    client: genai.Client,
+    client: Optional[genai.Client],
     contents: Any,
     config: Optional[Any] = None,
     model: Optional[str] = None,
@@ -283,7 +284,7 @@ def analyze_with_grounding(
     Run a Gemini call with Google Search grounding turned on.
 
     Args:
-        client:   A google-genai Client.
+        client:   Optional google-genai Client. Pass None to use multi-key rotation.
         contents: Prompt contents (text, and/or file parts such as
                   types.Part.from_bytes(...) for the uploaded image/PDF).
         config:   Optional types.GenerateContentConfig (or dict). It is copied,
@@ -314,11 +315,19 @@ def analyze_with_grounding(
         update={"tools": tools, "response_mime_type": None, "response_schema": None}
     )
 
-    response = client.models.generate_content(
-        model=model or DEFAULT_MODEL,
-        contents=contents,
-        config=cfg,
-    )
+    if client is None:
+        response = generate_with_fallback(
+            contents,
+            config=cfg,
+            model=model or DEFAULT_MODEL,
+            retry_models_on_429=False,
+        )
+    else:
+        response = client.models.generate_content(
+            model=model or DEFAULT_MODEL,
+            contents=contents,
+            config=cfg,
+        )
     return response, extract_sources(response)
 
 
