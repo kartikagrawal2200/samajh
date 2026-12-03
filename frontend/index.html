@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4F5FA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0D1124" media="(prefers-color-scheme: dark)">
+  <title>Samajh: Every document, in your language</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8l-4-5z"/><path d="M14 3v5h4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v4M10 15h4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="./" aria-label="Samajh home">
+        <span class="brand__mark" lang="hi">समझ</span>
+        <span class="brand__text">
+          <span class="brand__name">Samajh</span>
+          <span class="brand__tag">Every document, in your language.</span>
+        </span>
+      </a>
+      <span class="demo-badge" id="demoBadge" hidden>Demo mode</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Upload -->
+    <section class="card" aria-labelledby="pageTitle">
+      <h1 class="hero" id="pageTitle">Got a document that doesn't make sense?</h1>
+      <p class="lead">Add a photo or PDF. Samajh explains it in plain words and points out amounts, deadlines and risky clauses.</p>
+
+      <div class="sheet" id="sheet">
+        <div class="sheet__idle" id="sheetIdle">
+          <p class="sheet__hint">Rent agreements, notices, bills, loan letters, school forms</p>
+          <div class="sheet__actions">
+            <button class="btn btn--primary" type="button" id="uploadBtn">
+              <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo or PDF
+            </button>
+            <button class="btn btn--ghost" type="button" id="cameraBtn">
+              <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Take a photo
+            </button>
+          </div>
+          <p class="sheet__drop">or drop a file here</p>
+        </div>
+
+        <div class="file" id="sheetFile" hidden>
+          <div class="file__thumb" id="fileThumb"></div>
+          <div class="file__meta">
+            <p class="file__name" id="fileName"></p>
+            <p class="file__size" id="fileSize"></p>
+          </div>
+          <button class="icon-btn" type="button" id="removeFile" aria-label="Remove file">
+            <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div class="scan" id="scan" hidden>
+          <div class="scan__bar" aria-hidden="true"></div>
+          <p class="scan__status" id="scanStatus" role="status"></p>
+        </div>
+      </div>
+
+      <!-- Upload input: pick any image or PDF. Camera input: opens the camera on phones. -->
+      <input type="file" id="fileInput" accept="image/*,application/pdf" hidden>
+      <input type="file" id="cameraInput" accept="image/*,application/pdf" capture="environment" hidden>
+
+      <div class="controls">
+        <div class="field">
+          <label for="language">Explain in</label>
+          <select id="language">
+            <option value="hinglish">Hinglish</option>
+            <option value="hindi">Hindi (हिन्दी)</option>
+            <option value="english">English</option>
+          </select>
+        </div>
+        <button class="btn btn--mark btn--lg" type="button" id="analyzeBtn" disabled>Explain this document</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" aria-label="Explanation" aria-busy="false">
+
+      <div class="empty" id="emptyState">
+        <h2>Your explanation will show up here</h2>
+        <p>Add a document above and you'll get:</p>
+        <ul class="expect">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>A short summary in your language</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Every amount and deadline, with a calendar reminder</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Risky clauses, with a ready-to-send email</li>
+        </ul>
+        <button class="btn btn--ghost" type="button" id="sampleBtn">See a sample result</button>
+      </div>
+
+      <div class="results" id="resultsBody" hidden>
+        <div class="result-head">
+          <div>
+            <h2 class="result-title" id="docTitle" tabindex="-1"></h2>
+            <p class="result-meta"><span class="pill" id="samplePill" hidden>Sample</span><span id="resultMeta"></span></p>
+          </div>
+          <button class="btn btn--ghost btn--small" type="button" id="newDocBtn">
+            <svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>New document
+          </button>
+        </div>
+
+        <section class="card card--summary" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">Summary</h2>
+          <div class="rich rich--lead" id="summaryText"></div>
+        </section>
+
+        <section class="card" aria-labelledby="amountsTitle">
+          <h2 id="amountsTitle">Amounts</h2>
+          <dl class="amounts" id="amountsList"></dl>
+        </section>
+
+        <section class="card" aria-labelledby="deadlinesTitle">
+          <h2 id="deadlinesTitle">Deadlines</h2>
+          <ul class="list" id="deadlinesList"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="risksTitle">
+          <h2 id="risksTitle">Risks</h2>
+          <ul class="list list--gap" id="risksList"></ul>
+        </section>
+
+        <section class="card" id="sourcesCard" aria-labelledby="sourcesTitle">
+          <h2 id="sourcesTitle">Sources</h2>
+          <ul class="list" id="sourcesList"></ul>
+        </section>
+
+        <section class="card chat" id="chatCard" aria-labelledby="chatTitle">
+          <h2 id="chatTitle">Ask a follow-up</h2>
+          <p class="chat__hint" id="chatHint">Ask anything about this document, in your own words.</p>
+          <ol class="chat__log" id="chatLog" aria-live="polite"></ol>
+          <div class="chips" id="chatChips"></div>
+          <form class="chat__form" id="chatForm" autocomplete="off">
+            <label class="visually-hidden" for="chatInput">Your question</label>
+            <textarea id="chatInput" rows="1" maxlength="1000"></textarea>
+            <button class="btn btn--primary btn--icon" type="submit" id="chatSend" aria-label="Send question">
+              <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>
+            </button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Samajh explains documents in simple words. It is not legal advice, so check big decisions with a lawyer.</p>
+  </footer>
+
+  <!-- Draft email modal -->
+  <dialog class="modal" id="emailDialog" aria-labelledby="emailTitle">
+    <div class="modal__head">
+      <h2 id="emailTitle">Draft email</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <blockquote class="modal__context" id="emailContext"></blockquote>
+
+      <div class="modal__loading" id="emailLoading" role="status">
+        <span class="spinner" aria-hidden="true"></span>Writing your email…
+      </div>
+
+      <div id="emailFields" hidden>
+        <label class="mail__label" for="emailSubject">Subject</label>
+        <input class="mail__input" id="emailSubject" type="text">
+        <label class="mail__label" for="emailBody">Message</label>
+        <textarea class="mail__input mail__body" id="emailBody" rows="10"></textarea>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--primary" type="button" id="copyEmailBtn" disabled>
+        <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span id="copyLabel">Copy email</span>
+      </button>
+      <button class="btn btn--ghost" type="button" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <!-- Error / success toast -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" hidden>
+      <p class="toast__msg" id="toastMsg"></p>
+      <button class="icon-btn icon-btn--toast" type="button" id="toastClose" aria-label="Dismiss message">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
