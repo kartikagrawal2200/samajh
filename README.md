@@ -1,6 +1,8 @@
 # Samajh (समझ)
 
-**Understand any confusing document. Upload a photo or PDF, get a simple explanation in Hinglish, Hindi or English.**
+**Understand any confusing document. Upload a photo or PDF, get a simple explanation in Hinglish, Hindi, English, Spanish, German, French, or Japanese.**
+
+**Live Website / Demo:** [https://pharmacology-render-left-affairs.trycloudflare.com](https://pharmacology-render-left-affairs.trycloudflare.com)
 
 Rent agreements, bank notices, loan papers, insurance forms and government letters are written in dense, formal language. Samajh ("understanding") reads the document for you and tells you, in the language you actually speak, what it is, how much you owe, what the deadlines are, and which clauses deserve a second look. Then you can ask follow-up questions, add deadlines to your calendar and draft a reply email.
 
@@ -11,7 +13,8 @@ Rent agreements, bank notices, loan papers, insurance forms and government lette
 ## Features
 
 - **Photo or PDF in, plain language out.** Snap a picture of a paper or upload a PDF.
-- **Three languages:** Hinglish, Hindi (Devanagari) and English.
+- **Seven languages:** Hinglish, Hindi (Devanagari), English, Spanish, German, French, and Japanese.
+- **Installable app:** Install Samajh as a standalone PWA or download the Windows desktop launcher from the footer.
 - **Structured breakdown:** document type, summary, key amounts, deadlines, and risky clauses rated `high`, `medium` or `low`.
 - **Sources:** links that back up the explanation (Google Search grounding).
 - **Add to calendar:** download an `.ics` file for any deadline, works with Google, Apple and Outlook calendars.
