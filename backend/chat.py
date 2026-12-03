@@ -75,12 +75,32 @@ LANGUAGE_RULES: dict[str, str] = {
         "Simple, plain English with short sentences. Avoid legal and banking jargon; "
         "if a technical term is unavoidable, explain it in a few words."
     ),
+    "spanish": (
+        "Simple, plain Spanish (Español) with short sentences. Avoid legal and banking jargon; "
+        "if a technical term is unavoidable, explain it briefly."
+    ),
+    "german": (
+        "Simple, plain German (Deutsch) with short sentences. Avoid legal and banking jargon; "
+        "if a technical term is unavoidable, explain it briefly."
+    ),
+    "french": (
+        "Simple, plain French (Français) with short sentences. Avoid legal and banking jargon; "
+        "if a technical term is unavoidable, explain it briefly."
+    ),
+    "japanese": (
+        "Simple, polite Japanese (日本語, です/ます style) with short sentences. Avoid heavy legal "
+        "and banking jargon; if a technical term is unavoidable, explain it briefly."
+    ),
 }
 
 FALLBACK_REPLIES: dict[str, str] = {
     "hinglish": "Maaf kijiye, is sawaal ka jawab nahi mil saka. Kripya sawaal ko doosre tareeke se poochhein.",
     "hindi": "क्षमा करें, इस प्रश्न का उत्तर नहीं मिल सका। कृपया प्रश्न को दूसरे तरीके से पूछें।",
     "english": "Sorry, I couldn't come up with an answer to that. Please try rephrasing your question.",
+    "spanish": "Lo siento, no pude encontrar una respuesta. Por favor, intenta reformular tu pregunta.",
+    "german": "Entschuldigung, darauf konnte ich keine Antwort finden. Bitte formulieren Sie Ihre Frage anders.",
+    "french": "Désolé, je n'ai pas pu répondre à cette question. Veuillez essayer de la reformuler.",
+    "japanese": "申し訳ありませんが、その質問への回答が見つかりませんでした。別の表現でお試しください。",
 }
 
 MODEL_ROLES = {"assistant", "model", "bot", "ai", "samajh"}

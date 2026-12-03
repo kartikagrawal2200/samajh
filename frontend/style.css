@@ -897,7 +897,7 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
   to   { transform: translate(-50%, 0); opacity: 1; }
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer & App Download ---------- */
 .foot {
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -907,7 +907,55 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 .foot__inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: 20px 24px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.foot__app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.foot__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.foot__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.foot__title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.foot__sub {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.foot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.foot__legal {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -917,7 +965,8 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 @media (max-width: 640px) {
-  .foot__inner { padding: 14px 16px; }
+  .foot__inner { padding: 16px; }
+  .foot__app { padding: 14px; }
 }
 
 /* ---------- Reduced motion ---------- */

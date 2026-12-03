@@ -53,7 +53,7 @@ from gemini_client import (
 # Load backend/.env no matter where uvicorn is started from.
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-Language = Literal["hinglish", "hindi", "english"]
+Language = Literal["hinglish", "hindi", "english", "spanish", "german", "french", "japanese"]
 
 LANGUAGE_INSTRUCTIONS = {
     "hinglish": (
@@ -63,6 +63,10 @@ LANGUAGE_INSTRUCTIONS = {
     ),
     "hindi": "Write in simple, clear Hindi using Devanagari script.",
     "english": "Write in simple, clear English.",
+    "spanish": "Write in simple, clear, polite Spanish (Español).",
+    "german": "Write in simple, clear, polite German (Deutsch).",
+    "french": "Write in simple, clear, polite French (Français).",
+    "japanese": "Write in simple, clear, polite Japanese (日本語, です/ます style).",
 }
 
 tools_router = APIRouter(tags=["tools"])

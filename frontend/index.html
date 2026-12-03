@@ -7,6 +7,9 @@
   <meta name="theme-color" content="#FFFFFF">
   <title>Samajh — Every document, in your language</title>
 
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,6 +30,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
   </svg>
 
   <header class="top">
@@ -39,7 +43,7 @@
         </span>
       </a>
       <div class="top__meta">
-        <span class="trust-pill">Hinglish · हिन्दी · English</span>
+        <span class="trust-pill">7 languages supported</span>
         <span class="trust-pill trust-pill--subtle">Processed in memory</span>
         <span class="demo-badge" id="demoBadge" hidden>Demo mode</span>
       </div>
@@ -100,6 +104,10 @@
               <option value="hinglish">Hinglish</option>
               <option value="hindi">Hindi (हिन्दी)</option>
               <option value="english">English</option>
+              <option value="spanish">Spanish (Español)</option>
+              <option value="german">German (Deutsch)</option>
+              <option value="french">French (Français)</option>
+              <option value="japanese">Japanese (日本語)</option>
             </select>
           </div>
           <button class="btn btn--primary btn--lg" type="button" id="analyzeBtn" disabled>Explain this document</button>
@@ -109,13 +117,13 @@
       <!-- Right: Visual platform showcase (empty state) -->
       <aside class="empty card" id="emptyState" aria-label="How Samajh works">
         <figure class="showcase-media">
-          <img src="assets/hero-illustration.jpg" alt="Illustration showing a PDF contract being analyzed into a plain summary, ₹50,000 amount card, calendar deadline, and risk alert shield" width="800" height="600">
+          <img src="assets/hero-illustration.jpg" alt="Illustration showing a PDF contract being analyzed into a plain summary, ₹50,000 amount card, calendar deadline, and risk alert shield" width="800" height="597" decoding="async" fetchpriority="high">
         </figure>
         <div class="showcase-copy">
           <h2>Built for clarity, not legal jargon</h2>
           <p>Everything important is pulled out into a structured workspace you can act on immediately.</p>
           <ul class="expect">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Plain summary</strong> in Hinglish, Hindi, or English</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Plain summary</strong> in Hinglish, Hindi, English, Spanish, German, French &amp; Japanese</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Amounts &amp; deadlines</strong> with 1-click calendar export</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Risk alerts &amp; replies</strong> with email drafts and follow-up chat</span></li>
           </ul>
@@ -189,8 +197,28 @@
 
   <footer class="foot">
     <div class="foot__inner">
-      <p>Samajh explains documents in simple words. It is not legal advice—verify important decisions with a qualified professional.</p>
-      <p class="foot__note">Files are processed in memory and not stored on disk.</p>
+      <div class="foot__app">
+        <div class="foot__brand">
+          <img class="foot__icon" src="assets/icon-192.png" alt="Samajh app icon" width="44" height="44">
+          <div>
+            <p class="foot__title">Get the Samajh App</p>
+            <p class="foot__sub">Install Samajh as a standalone app or download the Windows desktop launcher.</p>
+          </div>
+        </div>
+        <div class="foot__actions">
+          <button class="btn btn--primary btn--small" type="button" id="installAppBtn">
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Install App
+          </button>
+          <a class="btn btn--ghost btn--small" href="downloads/Samajh-Desktop-App.zip" download="Samajh-Desktop-App.zip" id="downloadAppLink">
+            <svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Download Windows App (.zip)
+          </a>
+        </div>
+      </div>
+
+      <div class="foot__legal">
+        <p>Samajh explains documents in simple words. It is not legal advice—verify important decisions with a qualified professional.</p>
+        <p class="foot__note">Files are processed in memory and not stored on disk.</p>
+      </div>
     </div>
   </footer>
 

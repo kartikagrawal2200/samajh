@@ -5,14 +5,22 @@
    ========================================================================== */
 
 /* ---------- Config ---------- */
-const API_BASE = "http://localhost:8000"; // the one place to change the backend URL
+const API_BASE = window.location.port === "5500" ? "http://localhost:8000" : ""; // same-origin on single-URL hosting/tunnels
 const USE_MOCK = false;                    // true = hardcoded sample data, no backend needed
 const MAX_FILE_MB = 10;
 const REQUEST_TIMEOUT_MS = 90000;
 const MOCK_DELAY_MS = 2600;
 
 /* ---------- Constants ---------- */
-const LANGUAGES = { hinglish: "Hinglish", hindi: "Hindi", english: "English" };
+const LANGUAGES = {
+  hinglish: "Hinglish",
+  hindi: "Hindi",
+  english: "English",
+  spanish: "Spanish",
+  german: "German",
+  french: "French",
+  japanese: "Japanese",
+};
 const SEVERITY_LABEL = { high: "High risk", medium: "Medium risk", low: "Low risk" };
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -21,12 +29,20 @@ const CHAT_PLACEHOLDER = {
   hinglish: "Jaise: Deposit wapas kab milega?",
   hindi: "जैसे: डिपॉज़िट वापस कब मिलेगा?",
   english: "For example: When do I get my deposit back?",
+  spanish: "Por ejemplo: ¿Cuándo me devuelven el depósito?",
+  german: "Zum Beispiel: Wann bekomme ich meine Kaution zurück?",
+  french: "Par exemple : Quand vais-je récupérer mon dépôt ?",
+  japanese: "例：敷金はいつ返金されますか？",
 };
 
 const CHAT_SUGGESTIONS = {
   hinglish: ["Sabse pehle mujhe kya karna chahiye?", "Kya isme kuch mere against hai?", "Deadline miss ho gayi to kya hoga?"],
   hindi: ["मुझे सबसे पहले क्या करना चाहिए?", "क्या इसमें कुछ मेरे खिलाफ़ है?", "डेडलाइन छूट गई तो क्या होगा?"],
   english: ["What should I do first?", "Is anything here unfair to me?", "What happens if I miss a deadline?"],
+  spanish: ["¿Qué debo hacer primero?", "¿Hay algo injusto para mí aquí?", "¿Qué pasa si incumplo un plazo?"],
+  german: ["Was sollte ich zuerst tun?", "Ist hier etwas unfair für mich?", "Was passiert, wenn ich eine Frist verpasse?"],
+  french: ["Que dois-je faire en premier ?", "Y a-t-il quelque chose d'injuste ici ?", "Que se passe-t-il si je manque une échéance ?"],
+  japanese: ["最初に何をすればいいですか？", "自分に不利な条件はありますか？", "期限を過ぎるとどうなりますか？"],
 };
 
 /* ---------- Sample data (used when USE_MOCK is true, and for "See a sample result") ---------- */
@@ -319,6 +335,22 @@ function mockEmail({ goal, language }) {
       subject: "रेंट एग्रीमेंट की एक शर्त पर स्पष्टीकरण",
       body: `नमस्ते,\n\nमैं हमारे रेंट एग्रीमेंट की एक शर्त के बारे में बात करना चाहता/चाहती हूँ:\n\n"${clause}"\n\nमेरी चिंता यह है कि यह शर्त साफ़ नहीं है और मेरे लिए जोखिम भरी हो सकती है। क्या हम साइन करने से पहले इसे लिखित में स्पष्ट कर सकते हैं?\n\nधन्यवाद,\n[आपका नाम]`,
     },
+    spanish: {
+      subject: "Solicitud para aclarar una cláusula del contrato",
+      body: `Hola,\n\nMe gustaría comentar una cláusula del contrato:\n\n"${clause}"\n\nTal como está redactada, no queda clara y podría perjudicarme. ¿Podríamos modificarla o aclararla por escrito antes de firmar?\n\nGracias,\n[Tu nombre]`,
+    },
+    german: {
+      subject: "Bitte um Klärung einer Vertragsklausel",
+      body: `Hallo,\n\nich möchte gerne eine Klausel in unserem Vertrag besprechen:\n\n"${clause}"\n\nSo wie sie formuliert ist, ist sie unklar und könnte für mich nachteilig sein. Könnten wir sie vor der Unterschrift schriftlich klarstellen oder anpassen?\n\nVielen Dank,\n[Ihr Name]`,
+    },
+    french: {
+      subject: "Demande de clarification sur une clause du contrat",
+      body: `Bonjour,\n\nJe souhaiterais discuter d'une clause du contrat :\n\n"${clause}"\n\nTelle qu'elle est rédigée, elle manque de clarté et pourrait être risquée pour moi. Pourrions-nous la modifier ou la préciser par écrit avant la signature ?\n\nMerci,\n[Votre nom]`,
+    },
+    japanese: {
+      subject: "契約書の条項についての確認のお願い",
+      body: `お世話になっております。\n\n契約書内の以下の条項についてご相談があります。\n\n「${clause}」\n\n現在の表現では内容が曖昧で、当方に不利になる可能性があります。署名前に書面で明確化または修正することは可能でしょうか。\n\nよろしくお願いいたします。\n[お名前]`,
+    },
   };
   return emails[language] || emails.english;
 }
@@ -331,6 +363,14 @@ function mockReply(language) {
       "Sabse pehle deposit wali clause dekhiye. Sign karne se pehle:\n- Landlord se likhwayein ki kya-kya kaata ja sakta hai aur zyada se zyada kitna.\n- **₹54,000** deposit ki signed receipt le lijiye.\n- Ghar ki date wali photos kheench lijiye, taaki baad mein damage ka jhagda na ho.",
     hindi:
       "सबसे पहले डिपॉज़िट वाली शर्त देखिए। साइन करने से पहले:\n- मकान मालिक से लिखवाइए कि क्या-क्या काटा जा सकता है और अधिकतम कितना।\n- **₹54,000** डिपॉज़िट की साइन की हुई रसीद लीजिए।\n- घर की तारीख़ वाली फ़ोटो खींच लीजिए, ताकि बाद में नुकसान को लेकर विवाद न हो।",
+    spanish:
+      "Empieza por la cláusula del depósito. Antes de firmar:\n- Pide que se especifique por escrito qué se puede descontar y el límite máximo.\n- Consigue un recibo firmado del depósito de **₹54,000**.\n- Toma fotos con fecha del lugar para evitar disputas futuras.",
+    german:
+      "Beginnen Sie mit der Kautionsklausel. Vor der Unterschrift:\n- Lassen Sie schriftlich festhalten, was abgezogen werden darf und bis zu welchem Höchstbetrag.\n- Holen Sie eine unterschriebene Quittung über die Kaution von **₹54,000** ein.\n- Machen Sie datierte Fotos der Wohnung.",
+    french:
+      "Commencez par la clause du dépôt de garantie. Avant de signer :\n- Demandez à préciser par écrit ce qui peut être déduit et le montant maximum.\n- Obtenez un reçu signé pour le dépôt de **₹54,000**.\n- Prenez des photos datées du logement.",
+    japanese:
+      "まずは敷金の条項から確認しましょう。署名前に：\n- 差し引かれる項目と上限額を書面で明記してもらってください。\n- **₹54,000** の預かり証（署名入り）を受け取ってください。\n- 退去時のトラブルを防ぐため、日付入りで部屋の写真も撮っておきましょう。",
   };
   return replies[language] || replies.english;
 }
@@ -842,8 +882,46 @@ function init() {
     }
   });
 
+  // App install (PWA) + Service Worker
+  setupAppInstall();
+
   renderFile();
   updateChatUI();
+}
+
+let deferredInstallPrompt = null;
+
+function setupAppInstall() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* ignore */ });
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    toast("Samajh app installed.", "success");
+  });
+
+  const btn = $("installAppBtn");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      toast("Samajh is already open as an installed app.", "success");
+      return;
+    }
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === "accepted") toast("Installing Samajh app…", "success");
+      return;
+    }
+    toast("Use your browser's Install App icon in the address bar, or click Download Windows App (.zip).", "success");
+  });
 }
 
 init();

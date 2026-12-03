@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from google.genai import types
 from google.genai.errors import APIError
 from pydantic import BaseModel, Field, ValidationError
@@ -47,6 +48,22 @@ LANGUAGE_INSTRUCTIONS = {
     "english": (
         "Write every explanation in simple, plain English. Avoid legal jargon, "
         "or explain it in brackets when it cannot be avoided."
+    ),
+    "spanish": (
+        "Write every explanation in simple, everyday Spanish (Español). Avoid heavy legal jargon, "
+        "or explain technical terms briefly in parentheses."
+    ),
+    "german": (
+        "Write every explanation in simple, everyday German (Deutsch). Avoid heavy legal jargon, "
+        "or explain technical terms briefly in parentheses."
+    ),
+    "french": (
+        "Write every explanation in simple, everyday French (Français). Avoid heavy legal jargon, "
+        "or explain technical terms briefly in parentheses."
+    ),
+    "japanese": (
+        "Write every explanation in simple, polite everyday Japanese (日本語, です/ます style). "
+        "Avoid heavy legal jargon, or explain technical terms briefly in parentheses."
     ),
 }
 
@@ -114,6 +131,18 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def add_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if request.method == "GET" and (
+        path.startswith("/assets/")
+        or path in ("/style.css", "/app.js", "/manifest.webmanifest")
+    ):
+        response.headers.setdefault("Cache-Control", "public, max-age=3600")
+    return response
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "model": GEMINI_MODEL}
@@ -162,14 +191,15 @@ def _call_gemini(data: bytes, mime: str, language: str) -> str:
 @app.post("/api/analyze", response_model=AnalysisResult)
 async def analyze(
     file: UploadFile = File(..., description="Image (JPEG, PNG, WEBP) or PDF, max 10 MB"),
-    language: str = Form(..., description="hinglish | hindi | english"),
+    language: str = Form(..., description="hinglish | hindi | english | spanish | german | french | japanese"),
 ):
     # --- Validate language ---
     language = language.strip().lower()
     if language not in LANGUAGE_INSTRUCTIONS:
+        allowed = ", ".join(LANGUAGE_INSTRUCTIONS)
         raise HTTPException(
             status_code=400,
-            detail="Invalid language. Use one of: hinglish, hindi, english.",
+            detail=f"Invalid language. Use one of: {allowed}.",
         )
 
     # --- Validate file type ---
@@ -262,3 +292,7 @@ from chat import chat_router
 
 app.include_router(tools_router)
 app.include_router(chat_router)
+
+_FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+if _FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
