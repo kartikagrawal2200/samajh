@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* ---------- Config ---------- */
-const API_BASE = window.location.port === "5500" ? "http://localhost:8000" : ""; // same-origin on single-URL hosting/tunnels
+const API_BASE = "https://samajh-k.onrender.com";
 const USE_MOCK = false;                    // true = hardcoded sample data, no backend needed
 const MAX_FILE_MB = 10;
 const REQUEST_TIMEOUT_MS = 90000;
@@ -110,6 +110,7 @@ const state = {
   busy: false,
   chatBusy: false,
   statusTimer: null,
+  wakeTimer: null,
   emailToken: 0,
 };
 
@@ -451,7 +452,13 @@ function setLoading(on) {
   $("results").setAttribute("aria-busy", String(on));
 
   clearInterval(state.statusTimer);
-  if (!on) return;
+  clearTimeout(state.wakeTimer);
+  state.statusTimer = null;
+  state.wakeTimer = null;
+  if (!on) {
+    $("scanStatus").textContent = "";
+    return;
+  }
 
   const steps = [
     "Reading your document…",
@@ -465,6 +472,13 @@ function setLoading(on) {
     i = Math.min(i + 1, steps.length - 1);
     $("scanStatus").textContent = steps[i];
   }, 2200);
+  state.wakeTimer = setTimeout(() => {
+    clearInterval(state.statusTimer);
+    state.statusTimer = null;
+    if (state.busy) {
+      $("scanStatus").textContent = "Server is starting, please wait about a minute...";
+    }
+  }, 5000);
 }
 
 async function onAnalyze() {
@@ -881,6 +895,9 @@ function init() {
       sendChat($("chatInput").value);
     }
   });
+
+  // Wake backend server in the background on page load
+  fetch(API_BASE + "/health").catch(() => { /* ignore */ });
 
   // App install (PWA) + Service Worker
   setupAppInstall();
