@@ -1,4 +1,4 @@
-const CACHE_NAME = "samajh-app-v3";
+const CACHE_NAME = "samajh-app-v4";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -26,8 +26,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: return cached immediately while updating in background
-  if (url.pathname.startsWith("/assets/") || url.pathname === "/style.css" || url.pathname === "/app.js") {
+  // Static images/icons: return cached immediately while updating in background
+  if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((cached) => {
@@ -43,6 +43,8 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // HTML, CSS, JS: network-first so installed app reloads always pick up latest styles/fixes
 
   event.respondWith(
     fetch(req)
