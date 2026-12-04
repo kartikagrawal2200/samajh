@@ -2,7 +2,7 @@
 
 **Understand any confusing document. Upload a photo or PDF, get a simple explanation in Hinglish, Hindi, English, Spanish, German, French, or Japanese.**
 
-**Live Website / Demo:** [https://pharmacology-render-left-affairs.trycloudflare.com](https://pharmacology-render-left-affairs.trycloudflare.com)
+**Live Website / Demo:** [https://trinity-watershed-reducing-rules.trycloudflare.com](https://trinity-watershed-reducing-rules.trycloudflare.com)
 
 Rent agreements, bank notices, loan papers, insurance forms and government letters are written in dense, formal language. Samajh ("understanding") reads the document for you and tells you, in the language you actually speak, what it is, how much you owe, what the deadlines are, and which clauses deserve a second look. Then you can ask follow-up questions, add deadlines to your calendar and draft a reply email.
 
