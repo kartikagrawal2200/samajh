@@ -69,12 +69,12 @@ pydantic>=2
 5. Click **Create Web Service**. Watch the logs until you see the service is live.
 6. Test it:
    ```bash
-   curl https://samajh-api.onrender.com/health
+   curl https://samajh-k.onrender.com/health
    ```
-   and open `https://samajh-api.onrender.com/docs` to try every endpoint in the browser.
+   and open `https://samajh-k.onrender.com/docs` to try every endpoint in the browser.
 7. Test the chat endpoint:
    ```bash
-   curl -X POST https://samajh-api.onrender.com/api/chat \
+   curl -X POST https://samajh-k.onrender.com/api/chat \
      -H "Content-Type: application/json" \
      -d '{"analysis":{"doc_type":"rent agreement","summary":"11 month rent agreement, deposit ₹50,000"},"history":[],"question":"Deposit kab wapas milega?","language":"hinglish"}'
    ```
@@ -85,13 +85,19 @@ pydantic>=2
 - Do not save uploaded files on disk; the disk is wiped on every deploy and restart. Samajh processes files in memory, so this is fine.
 - Every `git push` to `main` redeploys automatically.
 
+### Render environment & region notes
+- **Environment variables on Render:** Set `GEMINI_API_KEY`, `GEMINI_MODEL`, and `ALLOWED_ORIGINS` (a comma-separated list of the Vercel and Render site links, with no spaces and no trailing slash, e.g. `https://samajh-frontend-nqre.vercel.app,https://samajh-k.onrender.com`).
+- **Keep `.env` private:** Never commit `.env` to Git. Keep local keys in `backend/.env` and production keys in Render's Environment settings.
+- **Region restriction error:** If Gemini returns `"User location is not supported for the API use"`, create the Render web service again in a different region and avoid **Frankfurt**.
+- **Cold starts on free tier:** The free Render backend sleeps after 15 minutes of inactivity, so the first request after idle time can take about a minute.
+
 ---
 
 ## 2. Frontend on Netlify
 
 1. Edit the `API_BASE` line at the top of `frontend/app.js` and set the real backend URL:
    ```js
-   const API_BASE = "https://samajh-api.onrender.com";
+   const API_BASE = "https://samajh-k.onrender.com";
    ```
    Commit and push.
 
