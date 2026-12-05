@@ -114,7 +114,7 @@ pip install -r requirements.txt
 
 ```
 GEMINI_API_KEY=your_real_key
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 The key only lives in this file. It is never committed to Git.
@@ -141,7 +141,7 @@ Then open <http://localhost:5500>. The backend address is the `API_BASE` setting
 | Name | Required | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | yes | Gemini API key, read from `backend/.env` or the host's environment |
-| `GEMINI_MODEL` | no | Gemini model used by all endpoints. Defaults to `gemini-2.5-flash` if not set |
+| `GEMINI_MODEL` | no | Gemini model used by all endpoints. Defaults to `gemini-3.5-flash-lite` if not set |
 
 Deployment steps for Render and Netlify/Vercel are in [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
@@ -153,7 +153,7 @@ All field names are fixed by `CONTRACT.md`.
 
 | Endpoint | Request | Response |
 |---|---|---|
-| `POST /api/analyze` | multipart form: `file` (image or PDF), `language` (`hinglish`, `hindi`, `english`) | `{doc_type, summary, amounts[], deadlines[], risks[], sources[]}` |
+| `POST /api/analyze` | multipart form: `file` (image or PDF), `language` (`hinglish`, `hindi`, `english`, `spanish`, `german`, `french`, `japanese`) | `{doc_type, summary, amounts[], deadlines[], risks[], sources[]}` |
 | `POST /api/calendar` | JSON `{title, date, notes}` | `.ics` file download |
 | `POST /api/draft-email` | JSON `{analysis, goal, language}` | `{subject, body}` |
 | `POST /api/chat` | JSON `{analysis, history, question, language}` | `{reply}` |
@@ -194,7 +194,7 @@ curl -X POST http://localhost:8000/api/chat \
 |---|---|---|---|
 | 1 | **Multimodal input** | Photos and PDFs are sent straight to Gemini as image/PDF parts. There is no separate OCR step, so tilted phone photos and mixed Hindi-English text are read in one pass. | `/api/analyze` |
 | 2 | **Structured output** | Gemini is asked for JSON that follows a fixed schema (`doc_type`, `summary`, `amounts`, `deadlines`, `risks`, `sources`), so the frontend can render it without fragile text parsing. The email draft (`subject`, `body`) also comes back as structured JSON. | `/api/analyze`, `/api/draft-email` |
-| 3 | **Multilingual output** | The `language` parameter (`hinglish`, `hindi`, `english`) controls the language of every explanation, email draft and chat reply. Hinglish means Hindi in Roman script, the way people actually text. | `/api/analyze`, `/api/draft-email`, `/api/chat` |
+| 3 | **Multilingual output** | The `language` parameter (`hinglish`, `hindi`, `english`, `spanish`, `german`, `french`, `japanese`) controls the language of every explanation, email draft and chat reply. Hinglish means Hindi in Roman script, the way people actually text. | `/api/analyze`, `/api/draft-email`, `/api/chat` |
 | 4 | **Function calling** | Gemini is given function declarations such as `create_calendar_event(title, date, notes)`. It decides which deadlines are actionable and returns clean arguments that map directly onto `/api/calendar`. | `/api/analyze` |
 | 5 | **Google Search grounding** | The Google Search tool lets Gemini back its explanation with live web sources, which are returned in the `sources` array so users can verify claims. | `/api/analyze` |
 | 6 | **Follow-up chat** | Multi-turn chat with the analysis placed in the system instruction and earlier turns sent as history. Rules in the prompt: answer from the document, label general knowledge, say "I'm not sure" when unsure, and recommend a lawyer for high-stakes questions. | `/api/chat` |
